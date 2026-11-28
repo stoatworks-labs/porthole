@@ -16,9 +16,11 @@ constexpr double kFlat = 1e-6;
 /// than anything anybody will use.
 constexpr double kMaxTheta = 89.0 * 3.14159265358979323846 / 180.0;
 
-/// A source radius far enough outside the frame that every edge mode does the
-/// right thing with it, and finite so it can never become a NaN in a UV.
-constexpr double kFarAway = 64.0;
+/// See kNoSource in Projection.h.
+constexpr double kFarAway = kNoSource;
+
+/// A quarter turn: the widest angle a rectilinear picture can hold.
+constexpr double kHalfPi = 3.14159265358979323846 / 2.0;
 } // namespace
 
 double project( double theta, double k )
@@ -55,7 +57,15 @@ double warpRadius( double rho, double k, double thetaMax, bool defish )
 		// radius, find the angle that lands there, and ask where a rectilinear
 		// camera would have put the same ray.
 		const double theta = unproject( rho * project( thetaMax, k ), k );
-		result             = std::tan( theta ) / tanMax;
+
+		// Past 90 degrees the ray points behind the camera, where a rectilinear
+		// picture has nothing. tan() turns negative there and would sample the
+		// far side of the frame -- a mirrored copy outside the image circle.
+		// No source: see kNoSource. Mirrored in Shaders.cpp.
+		if( theta >= kHalfPi )
+			return kFarAway;
+
+		result = std::tan( theta ) / tanMax;
 	}
 	else
 	{
@@ -67,8 +77,7 @@ double warpRadius( double rho, double k, double thetaMax, bool defish )
 
 	// Past 90 degrees the near-orthographic lenses genuinely cannot see, and
 	// unproject() clamps rather than returning a NaN -- so theta saturates and
-	// tan(theta) runs away. Those pixels have no source, which is true, and the
-	// edge mode is what decides what to show there.
+	// tan(theta) runs away. Those pixels have no source either.
 	if( !( result < kFarAway ) )//written to catch NaN as well as overflow
 		return kFarAway;
 

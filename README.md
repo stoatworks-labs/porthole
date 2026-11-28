@@ -158,8 +158,14 @@ Windows  C:\Program Files\Common Files\OFX\Plugins\
 
 | Control | What it does |
 | --- | --- |
-| **Edges** | What to show where the lens has no picture to draw on: Transparent, Black, Clamp, Mirror or Wrap. |
+| **Edges** | What to show where the lens looks past the edge of the picture: Transparent, Black, Clamp, Mirror or Wrap. A ray from *behind* the lens (past 90° off the axis, which a wide field of view reaches outside the image circle) has no picture at all, so it shows nothing whatever this says: transparent under Transparent, black under the rest. |
 | **Quality** | Samples per pixel: 1, 4 or 16 on a rotated grid. A wide fisheye minifies its outer band hard, and one sample per pixel aliases there badly. |
+
+**Preset**
+
+| Control | What it does |
+| --- | --- |
+| **Preset** | Seven named looks: Classic Fisheye, Full-Frame Fisheye, Action Cam, Little Planet, Mirror Ball, Defish Action Cam, Cheap Plastic Lens. Picking one sets the lens, frame and edge controls; touching any of them afterwards drops it back to *Custom*. Centre and Quality are left where you put them. |
 
 ## Install
 
@@ -173,6 +179,24 @@ Build (see below) or take a release, then drop `Porthole.bundle` (macOS) or
 `Avenue` instead of `Arena` for that edition. On macOS `cmake --install build`
 does it for you. The macOS releases are signed and notarised; the Windows ones are
 unsigned (see [docs/UNSIGNED.md](docs/UNSIGNED.md)).
+
+## Presets in Resolume's own menu
+
+Porthole also puts eight presets in **Resolume's own preset menu** for the
+effect: the seven looks above, plus **Door Viewer**, a peephole lens. There is
+nothing to install. The first time Arena or Avenue loads the plugin, it writes
+them into
+
+```
+~/Documents/Resolume Arena/Presets/Video Effects/SW Porthole/
+```
+
+before Resolume reads that folder, so they are there on the first launch. They
+are ordinary Resolume presets, so they carry Opacity and can be overwritten
+with Resolume's own *Save Preset*. Porthole only replaces a file it wrote and
+you haven't changed since: edit one and yours stays, delete one and it stays
+deleted (delete the whole `SW Porthole` folder to have them all back). Set the
+environment variable `STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
 
 ## Build
 
@@ -203,7 +227,9 @@ a matter of taste. `tools/verify.sh` runs the lot.
 | --- | --- |
 | **GLSL against C++**, 120 combinations of fit × projection × field of view × direction | agree to **0.6 of an 8-bit level**, which is the quantisation of the test ramp rather than the maths |
 | **Fish → defish round trip**, 64 combinations | **0.001 levels** mean error at moderate settings; 16 of the 64 are too extreme to judge and say so rather than claiming a pass |
+| **Behind the lens**, 60 combinations × 5 edge modes | every pixel more than 90° off the axis draws nothing; 19 of the 60 reach that far, and the other 41 say so |
 | **Dead-control sweep** | all 10 parameters measurably affect the output |
+| **Arena presets** | all 8 listed by Arena 7.29 and recalled to the exact values asked for (`arena_presets.py check`) |
 | **Universal binary** | `x86_64 arm64`, exports `plugMain` |
 | **Loaded in Resolume** | **yes** — run on real content, on macOS |
 | **Windows build** | compiled and shipped in the release; not yet exercised in Resolume |

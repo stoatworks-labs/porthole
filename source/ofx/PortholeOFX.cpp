@@ -218,6 +218,15 @@ private:
 
 		const double base = porthole::warpRadius( rho, warp.curve, warp.thetaMax, warp.defish );
 
+		// No source at all: nothing to draw, whatever the edge mode (see
+		// kNoSource). Transparent stays transparent; the rest are opaque black.
+		if( !porthole::hasSource( base ) )
+		{
+			if( warp.edges != EdgeMode::Transparent )
+				sum[ 3 ] += 1.0;
+			return;
+		}
+
 		if( warp.chromatic > 0.0 )
 		{
 			// The same lens at three focal lengths; grows with the square of

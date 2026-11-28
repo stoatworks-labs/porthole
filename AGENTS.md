@@ -75,6 +75,20 @@ the CPU. Two copies of one formula drift apart — so **`phtest --probe` measure
 one against the other** and is the reason the duplication is safe. Change one
 copy, change the other, then run the probe.
 
+(Four, strictly: `demo/plugin.js` carries its own GLSL for the browser page,
+and the OFX and FxPlug builds call `Projection.cpp` directly. A change to what
+`warpRadius()` returns has to reach the shader, the demo page, and the
+`sample()` functions in `source/ofx/PortholeOFX.cpp` and `fxplug/PortholeTile.h`.)
+
+Everything in `warpRadius()` that is the same for every sample of a frame —
+`tan(ThetaMax)`, `project(ThetaMax, Curve)`, the reference radius and
+`1/zoom` — is worked out once on the CPU in `ProcessOpenGL` and arrives as the
+`TanMax`, `ProjMax`, `RefRadius` and `InvZoom` uniforms (1.0.7). At Best with
+Chromatic on, `warpRadius()` runs 48 times a pixel, and each run used to redo
+two transcendentals that never change within a frame. A 4K timing through
+`phtest` showed no difference (it is dominated by readback), so the saving is
+real per pixel but unmeasured on a frame.
+
 ## 3. Building
 
 ```bash
@@ -126,6 +140,25 @@ Two consequences, both handled in `Shaders.cpp` and both easy to undo by acciden
 - Every fetch is clamped to at least **half a texel inside** the picture.
   `GL_LINEAR` exactly at the picture edge takes half its weight from padding
   that contains nothing.
+
+### A ray past 90 degrees has no source
+
+The fish direction turns an output radius into an angle and asks where a
+rectilinear camera put that ray: `tan(theta) / tan(thetaMax)`. Under the Width
+or Height fit with a wide field of view, the corners lie beyond the image
+circle and their angle passes 90 degrees — a ray out of the back of the camera.
+`tan()` goes negative there, so up to 1.0.6 the sample landed on the far side of
+the centre: a mirrored, shrinking copy of the picture round the circle, drawn
+through Black edges as rainbow streaks. Visible in Full-Frame Fisheye and Little
+Planet from the Arena contact sheet, invisible to the probe (which never looks
+past the circle).
+
+`warpRadius()` now returns `kNoSource` (Projection.h) for any ray without a
+source, and every renderer draws **nothing** there whatever Edges says —
+transparent under Transparent, opaque black under the rest. Not "let the edge
+mode decide": fed a 64-frame radius, Wrap and Mirror alias into radial streaks.
+`phtest --behind` holds it, classifying each pixel from its own angle rather
+than from `warpRadius()`; against 1.0.6 it fails with up to 486k wrong pixels.
 
 ### GLSL reserved words
 
@@ -220,6 +253,19 @@ compiles, links, loads and renders. Nothing else here catches that.
 identity by construction, so Field of View, Fit, Zoom and Quality all correctly
 do nothing and every one of them reads dead. `sweep.py` sits at equidistant for
 exactly this reason.
+
+### `--behind` — nothing from behind the lens
+
+Renders a white frame once per edge mode and classifies every pixel from its own
+angle off the axis, computed from `project()`/`unproject()` — not from
+`warpRadius()`, which is what is under test. Past 90 degrees it must be
+transparent (Transparent) or opaque black (every other mode); in front, with its
+source comfortably inside the frame, it must be white. Exits 2 when nothing at
+that setting reaches 90 degrees (the Diagonal fit never does).
+
+```bash
+./build/phtest --behind --set "Projection=0.75" --set "Field of View=0.7" --set "Fit=2"
+```
 
 ### The harness's own orientation trap
 
@@ -385,6 +431,39 @@ operator.
 Verified by rendering a preset and its hand-set equivalent through the offline
 harness and `ofxprobe --edit` (which delivers the set as a real user edit,
 with `kOfxActionInstanceChanged`) and comparing byte-for-byte.
+
+### Arena-native presets (1.0.7)
+
+Resolume's own preset menu is a folder of XML files,
+`Documents/Resolume <Edition>/Presets/Video Effects/<display name>/`, read once
+when Resolume starts. The plugin writes its own there from the constructor —
+which runs when the SDK builds its prototype instance at plugin load, before
+Arena lists presets, so they appear on the very first launch (proved on 7.29).
+
+```
+presets/arena.json            what the presets are (names + values, by control name)
+presets/arena-schema.json     what Arena calls each control, harvested from Arena itself
+presets/arena/**.xml          generated, committed, compiled into the plugin
+cmake/ArenaPresets.cmake      turns the XML into a C++ array (vendored)
+source/ArenaPresets.{h,cpp}   writes them out with a ledger (vendored)
+```
+
+The kit lives in `stoatworks-backend/resolume-presets/` — edit it there and
+re-run its `sync.sh`, never the vendored copies. `arena_presets.py` there
+harvests the schema from a running Arena, builds the XML, and has `check`
+(every preset listed, and adding each one gives the values asked for) and
+`shots` (a contact sheet through Arena's own renderer — which is how the
+behind-the-lens bug was found).
+
+Each of the seven factory presets sets the in-plugin **Preset** choice to its
+own name, so the dropdown agrees with what the menu picked; Door Viewer exists
+only in the menu and sets *Custom*. Centre X/Y and Quality are `keep` — left out
+— for the same reason the factory table leaves them out.
+
+The installer's ledger (`~/Library/Application Support/Stoatworks/arena-presets/PH01-<edition>.txt`)
+is what lets it update a file it wrote and leave one the operator changed or
+deleted. A content-only edit to a preset XML re-runs CMake's configure (each
+file is a `CMAKE_CONFIGURE_DEPENDS`); before that fix it shipped the old bytes.
 
 ## Notes
 

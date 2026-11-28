@@ -495,6 +495,8 @@ void usage()
 		"  --measure         print the mean RGB of the middle of the picture\n"
 		"  --probe           measure the radial map on the GPU against the C++\n"
 		"  --roundtrip       fish, then defish, and report the error\n"
+		"  --behind          rays from behind the lens take the edge mode, not a\n"
+		"                    mirrored copy of the picture\n"
 		"  --list            print every parameter and its default, then exit\n"
 		"  --presets         every factory preset survives every host behaviour\n"
 		"  --pipe            read raw RGBA frames from stdin, write them to stdout,\n"
@@ -656,6 +658,7 @@ int main( int argc, char** argv )
 	bool measure           = false;
 	bool probe             = false;
 	bool roundtrip         = false;
+	bool behind            = false;
 	bool gradient          = false;
 	bool pipeMode          = false;
 	std::string scriptPath;
@@ -680,6 +683,8 @@ int main( int argc, char** argv )
 			probe = true;
 		else if( arg == "--roundtrip" )
 			roundtrip = true;
+		else if( arg == "--behind" )
+			behind = true;
 		else if( arg == "--gradient" )
 			gradient = true;
 		else if( arg == "--presets" )
@@ -998,6 +1003,125 @@ int main( int argc, char** argv )
 		plugin.DeInitGL();
 		CGLSetCurrentContext( nullptr );
 		CGLDestroyContext( context );
+		return ok ? 0 : 1;
+	}
+
+	//-----------------------------------------------------------------------
+	// --behind: a ray from behind the lens has no picture to show.
+	//
+	// Past 90 degrees off the axis a ray is pointing backwards, out of the back
+	// of the camera, and tan() of that angle is negative -- so a warp that
+	// simply divides by tan() samples a point on the far side of the centre and
+	// draws a mirrored, inside-out copy of the picture round the image circle,
+	// whatever Edges says. That is what Full-Frame Fisheye, Little Planet and
+	// any wide field of view showed in 1.0.6.
+	//
+	// This classifies every pixel from its own angle, worked out here from
+	// project() and unproject() and not from warpRadius(), so it cannot inherit
+	// a mistake in the function it is checking. A white frame goes in, once per
+	// edge mode. Behind the lens must come out transparent under Transparent
+	// and opaque black under every other mode (kNoSource in Projection.h); in
+	// front, a pixel whose source is comfortably inside the frame must come out
+	// white. A thin band either side of 90 degrees, and of the frame edge, is
+	// not judged -- that is the filter, not the maths.
+	//-----------------------------------------------------------------------
+	if( behind )
+	{
+		setParameter( "Chromatic", 0.0f );
+		setParameter( "Quality", 0.0f );//one tap: nothing averaged across the boundary
+		setParameter( "Zoom", 0.5f );
+		setParameter( "Centre X", 0.5f );
+		setParameter( "Centre Y", 0.5f );
+		setParameter( "Defish", 0.0f );
+
+		const Fit fit         = static_cast< Fit >( static_cast< int >( std::lround( getParameter( "Fit" ) ) ) );
+		const double R        = referenceRadius( fit, aspect );
+		const bool stretched  = fitIsStretched( fit );
+		const double k        = curveFromParam( getParameter( "Projection" ) );
+		const double thetaMax = thetaMaxFromParam( getParameter( "Field of View" ) );
+		const double projMax  = project( thetaMax, k );
+
+		const std::vector< unsigned char > white( static_cast< size_t >( width ) * height * 4, 255 );
+		const GLuint sourceTexture = makeTexture( width, height, white.data() );
+		const GLuint targetTexture = makeTexture( width, height, nullptr );
+		const GLuint targetFBO     = makeFramebuffer( targetTexture );
+
+		std::printf( "\nprojection k=%+.3f  field of view %.1f deg  fit %d\n", k, thetaMax * 2.0 * 180.0 / kPi,
+		             static_cast< int >( fit ) );
+
+		static const char* const kEdgeNames[] = { "Transparent", "Black", "Clamp", "Mirror", "Wrap" };
+		const double band = 0.02;//radians either side of 90 degrees
+		long behindTotal = 0;
+		bool ok          = true;
+
+		for( int edge = 0; edge < 5; ++edge )
+		{
+			setParameter( "Edges", static_cast< float >( edge ) );
+			if( !runPass( plugin, sourceTexture, targetFBO, width, height, frames ) )
+			{
+				std::fprintf( stderr, "phtest: ProcessOpenGL failed\n" );
+				return 1;
+			}
+			const std::vector< unsigned char > out = readBack( targetFBO, width, height );
+
+			long behindCount = 0, behindBad = 0, frontCount = 0, frontBad = 0;
+			for( int y = 0; y < height; ++y )
+			{
+				for( int x = 0; x < width; ++x )
+				{
+					double cx = ( x + 0.5 ) / width - 0.5;
+					double cy = ( y + 0.5 ) / height - 0.5;
+					if( !stretched )
+						cx *= aspect;
+					const double len   = std::sqrt( cx * cx + cy * cy );
+					const double rho   = len / R;
+					const double theta = unproject( rho * projMax, k );
+					const size_t i     = ( static_cast< size_t >( y ) * width + x ) * 4;
+					const int level    = std::max( { out[ i ], out[ i + 1 ], out[ i + 2 ] } );
+					const int alpha    = out[ i + 3 ];
+
+					if( theta >= kPi / 2.0 + band )
+					{
+						++behindCount;
+						const bool wantOpaque = edge != 0;
+						if( level > 2 || ( wantOpaque ? alpha < 253 : alpha > 2 ) )
+							++behindBad;
+						continue;
+					}
+					if( theta > kPi / 2.0 - band || len < 1e-9 )
+						continue;
+
+					//In front of the lens: where in the frame did it come from?
+					const double srcRho = std::tan( theta ) / std::tan( thetaMax );
+					double sx           = cx / len * srcRho * R;
+					double sy           = cy / len * srcRho * R;
+					if( !stretched )
+						sx /= aspect;
+					if( std::fabs( sx ) > 0.49 || std::fabs( sy ) > 0.49 )
+						continue;
+					++frontCount;
+					if( level < 250 )
+						++frontBad;
+				}
+			}
+
+			std::printf( "  %-11s behind the lens %ld px, %ld wrong;  in front and in frame %ld px, %ld not white\n",
+			             kEdgeNames[ edge ], behindCount, behindBad, frontCount, frontBad );
+			behindTotal += behindCount;
+			if( behindBad != 0 || frontBad != 0 )
+				ok = false;
+		}
+
+		plugin.DeInitGL();
+		CGLSetCurrentContext( nullptr );
+		CGLDestroyContext( context );
+
+		if( behindTotal == 0 )
+		{
+			std::printf( "nothing behind the lens at this field of view: SKIP\n" );
+			return ok ? 2 : 1;
+		}
+		std::printf( "%s\n", ok ? "OK" : "*** RAYS FROM BEHIND THE LENS DREW SOMETHING ***" );
 		return ok ? 0 : 1;
 	}
 

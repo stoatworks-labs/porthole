@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Preset name="Classic Fisheye" uniqueId="PH01" className="SW Porthole">
+  <versionInfo name="Resolume Arena" majorVersion="7" minorVersion="29" microVersion="0" revision="33052"/>
+  <RenderPass name="SW Porthole" type="DryWetEffect" uniqueTypeId="PH01" uniqueId="8788601227539" baseType="DryWetEffect">
+    <Params name="Params">
+      <ParamRange name="Opacity" T="DOUBLE" default="1" value="1">
+        <PhaseSourceStatic name="PhaseSourceStatic"/>
+      </ParamRange>
+    </Params>
+    <RenderPass name="SW Porthole" type="FFGLEffect" uniqueTypeId="PH01" uniqueId="5030014660257" baseType="Effect" dwType="Effect">
+      <Params name="Params">
+        <ParamRange name="Projection" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Field of View" T="DOUBLE" default="0.5" value="0.6">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <Param name="Defish" T="BOOL" default="0" value="0"/>
+        <ParamRange name="Chromatic" T="DOUBLE" default="0.07999999821186066" value="0.08">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Fit" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamRange name="Zoom" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Edges" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Preset" T="FLOAT" default="0" value="1" storeChoices="0"/>
+      </Params>
+      <FFGLPlugin name="FFGLPlugin" uniqueId="PH01"/>
+    </RenderPass>
+  </RenderPass>
+</Preset>

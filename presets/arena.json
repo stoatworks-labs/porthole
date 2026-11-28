@@ -1,0 +1,33 @@
+{
+  "SW Porthole": {
+    "kind": "effect",
+    "uid": "PH01",
+    "keep": ["Centre X", "Centre Y", "Quality"],
+    "presets": [
+      { "name": "Classic Fisheye",
+        "params": { "Projection": 0.5, "Field of View": 0.6, "Defish": false, "Chromatic": 0.08,
+                    "Fit": "Diagonal", "Zoom": 0.5, "Edges": "Transparent", "Preset": "Classic Fisheye" } },
+      { "name": "Full-Frame Fisheye",
+        "params": { "Projection": 0.75, "Field of View": 0.7, "Defish": false, "Chromatic": 0.1,
+                    "Fit": "Height", "Zoom": 0.5, "Edges": "Transparent", "Preset": "Full-Frame Fisheye" } },
+      { "name": "Action Cam",
+        "params": { "Projection": 0.75, "Field of View": 0.55, "Defish": false, "Chromatic": 0.15,
+                    "Fit": "Diagonal", "Zoom": 0.5, "Edges": "Transparent", "Preset": "Action Cam" } },
+      { "name": "Little Planet",
+        "params": { "Projection": 0.25, "Field of View": 0.95, "Defish": false, "Chromatic": 0.1,
+                    "Fit": "Height", "Zoom": 0.5, "Edges": "Wrap", "Preset": "Little Planet" } },
+      { "name": "Mirror Ball",
+        "params": { "Projection": 1.0, "Field of View": 1.0, "Defish": false, "Chromatic": 0.2,
+                    "Fit": "Height", "Zoom": 0.5, "Edges": "Transparent", "Preset": "Mirror Ball" } },
+      { "name": "Defish Action Cam",
+        "params": { "Projection": 0.75, "Field of View": 0.55, "Defish": true, "Chromatic": 0.0,
+                    "Fit": "Diagonal", "Zoom": 0.5, "Edges": "Clamp", "Preset": "Defish Action Cam" } },
+      { "name": "Cheap Plastic Lens",
+        "params": { "Projection": 0.6, "Field of View": 0.35, "Defish": false, "Chromatic": 1.0,
+                    "Fit": "Diagonal", "Zoom": 0.5, "Edges": "Clamp", "Preset": "Cheap Plastic Lens" } },
+      { "name": "Door Viewer",
+        "params": { "Projection": 0.9, "Field of View": 0.95, "Defish": false, "Chromatic": 0.35,
+                    "Fit": "Height", "Zoom": 0.0, "Edges": "Mirror", "Preset": "Custom" } }
+    ]
+  }
+}

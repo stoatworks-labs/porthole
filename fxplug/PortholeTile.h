@@ -204,6 +204,15 @@ public:
 
 		const EdgeMode edges = EdgeMode( _s.edges );
 
+		// No source at all: nothing to draw, whatever the edge mode (see
+		// kNoSource). Transparent stays transparent; the rest are opaque black.
+		if( !hasSource( base ) )
+		{
+			if( edges != EdgeMode::Transparent )
+				sum[ 3 ] += 1.0;
+			return;
+		}
+
 		if( _s.chromatic > 0.0 )
 		{
 			// The same lens at three focal lengths; grows with the square of

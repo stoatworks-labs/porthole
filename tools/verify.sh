@@ -166,6 +166,27 @@ for fit in 0 1 2 3; do
 done
 echo "   $trip_pass passed, $trip_fail failed, $trip_skip too destroyed to judge"
 
+echo "== behind: rays from behind the lens draw nothing, under every edge mode"
+behind_pass=0; behind_fail=0; behind_skip=0
+for fit in 0 1 2 3; do
+	for projection in 0.0 0.25 0.5 0.75 1.0; do
+		for fov in 0.7 0.85 1.0; do
+			./build/phtest --behind \
+				--set "Fit=$fit" --set "Projection=$projection" \
+				--set "Field of View=$fov" >/dev/null 2>&1
+			case $? in
+				0) behind_pass=$((behind_pass + 1)) ;;
+				2) behind_skip=$((behind_skip + 1)) ;;
+				*)
+					behind_fail=$((behind_fail + 1))
+					failures+=("behind fit=$fit projection=$projection fov=$fov")
+					;;
+			esac
+		done
+	done
+done
+echo "   $behind_pass passed, $behind_fail failed, $behind_skip with nothing behind the lens"
+
 echo "== sweep: no control silently dead"
 if python3 tools/sweep.py > /tmp/porthole-sweep.txt 2>&1; then
 	echo "   all parameters affect the output"

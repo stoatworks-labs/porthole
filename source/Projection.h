@@ -57,7 +57,25 @@ double unproject( double r, double k );
 /// With `defish` false the output is the lens image and the source is treated
 /// as rectilinear; with it true the roles swap. The two are exact inverses of
 /// each other, which `phtest --roundtrip` checks.
+///
+/// A ray with no source at all -- one from behind the lens, past 90 degrees off
+/// the axis, or one whose radius runs away to infinity just short of it --
+/// comes back as kNoSource. Every renderer draws nothing there whatever the
+/// edge mode: transparent under Transparent, opaque black under the rest.
+/// Clamp, Mirror and Wrap are answers about the picture's edge, and a ray that
+/// never reaches the picture plane has no edge to ask about (fed through Wrap
+/// it aliased into radial streaks).
 double warpRadius( double rho, double k, double thetaMax, bool defish );
+
+/// What warpRadius() returns for a ray with no source. Finite, so it can never
+/// become a NaN in a UV, and far enough outside the frame that a renderer that
+/// forgets to test for it still lands outside the picture.
+constexpr double kNoSource = 64.0;
+
+inline bool hasSource( double sourceRadius )
+{
+	return sourceRadius < kNoSource;
+}
 
 /// How the reference radius is fitted to a frame of the given aspect
 /// (width / height). Matches the Fit parameter's element order.

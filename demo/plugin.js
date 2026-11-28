@@ -59,6 +59,7 @@ out vec4 fragColor;
 
 const float kFlat    = 1e-6;
 const float kFarAway = 64.0;
+const float kHalfPi  = 1.5707963;
 
 //---------------------------------------------------------------------------
 // The lens family. Mirror of Projection.cpp -- change both, then run
@@ -96,7 +97,13 @@ float warpRadius( float rho )
 	if( Defish < 0.5 )
 	{
 		float theta = unproject( rho * project( ThetaMax, Curve ), Curve );
-		result      = tan( theta ) / tanMax;
+
+		//Past 90 degrees the ray points behind the camera: no source, so the
+		//edge mode decides (tan() would sample a mirrored copy instead).
+		if( theta >= kHalfPi )
+			return kFarAway;
+
+		result = tan( theta ) / tanMax;
 	}
 	else
 	{
@@ -106,8 +113,8 @@ float warpRadius( float rho )
 
 	//Near-orthographic lenses cannot see past 90 degrees; unproject() clamps
 	//there rather than returning a NaN, so tan() of the saturated angle runs
-	//away. Those pixels have no source, which is the truth, and the edge mode
-	//decides what to show. Written as a < test so a NaN also lands here.
+	//away. Those pixels have no source either. Written as a < test so a NaN
+	//also lands here.
 	return ( result < kFarAway ) ? result : kFarAway;
 }
 
@@ -228,6 +235,16 @@ void main()
 			decompose( p, dir, rho, R );
 
 			float base = warpRadius( rho );
+
+			//No source at all (kNoSource in Projection.h): nothing to draw,
+			//whatever Edges says -- Clamp, Mirror and Wrap fed this radius
+			//alias into radial streaks. Transparent stays transparent, and
+			//every other mode asked for an opaque frame, so black.
+			if( base >= kFarAway )
+			{
+				sum += ( EdgeMode < 0.5 ) ? vec4( 0.0 ) : vec4( 0.0, 0.0, 0.0, 1.0 );
+				continue;
+			}
 
 			if( Chromatic > 0.0 )
 			{

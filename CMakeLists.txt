@@ -61,6 +61,8 @@ add_subdirectory(external/ffgl EXCLUDE_FROM_ALL)
 # that it contains no plugins.
 # ---------------------------------------------------------------------------
 add_library(porthole_core OBJECT
+    source/ArenaPresets.h
+    source/ArenaPresets.cpp
     source/Diag.h
     source/Diag.cpp
     source/Projection.h
@@ -73,6 +75,11 @@ add_library(porthole_core OBJECT
 
 target_include_directories(porthole_core PUBLIC source)
 target_link_libraries(porthole_core PUBLIC ffgl::sdk)
+
+# Arena-native presets: presets/arena/ is compiled in, and the plugin writes it
+# into Resolume's Presets folder on first load. See source/ArenaPresets.h.
+include(cmake/ArenaPresets.cmake)
+arena_presets_embed(porthole_core "${CMAKE_CURRENT_SOURCE_DIR}/presets/arena" PH01)
 target_compile_definitions(porthole_core PUBLIC PORTHOLE_VERSION="${PROJECT_VERSION}")
 set_target_properties(porthole_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 

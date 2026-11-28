@@ -63,6 +63,17 @@ run builds and skips publication.
 Still open: **nothing timed** (supersampling multiplies per-pixel cost up to
 16×, unmeasured).
 
+**2026-11-28 (v1.0.7): the behind-the-lens bug, found through Arena.** The first
+contact sheet of the new Arena-native presets, rendered by Arena itself through
+its REST API, showed a mirrored copy of the picture outside the image circle in
+Full-Frame Fisheye and rainbow streaks through Black edges. Rays past 90 degrees
+off the axis: `tan()` goes negative and samples the far side of the centre.
+Every offline check passed throughout, because the probe reads inside the
+circle and the round trip gates on a region that never reaches 90. Fixed in all
+four renderers (FFGL shader, demo shader, OFX, FxPlug) by drawing nothing
+there, whatever Edges says; `phtest --behind` now holds it. Lesson: look at
+the presets through the host, not only through the harness.
+
 Traps in the repo's AGENTS.md — see [agents md convention](https://github.com/stoatworks-labs/fleet-notes/blob/main/notes/reference_agents_md_convention.md). Built on
 the CMake MODULE + FFGL submodule pattern from [resolume luma keyer](https://github.com/stoatworks-labs/resolume-luma-keyer/blob/main/docs/NOTES.md) (`resolume-luma-keyer`)
 and [old cathode](https://github.com/stoatworks-labs/old-cathode/blob/main/docs/NOTES.md) (`old-cathode`); SDK traps in [ffgl sdk bugs](https://github.com/stoatworks-labs/fleet-notes/blob/main/notes/reference_ffgl_sdk_bugs.md).

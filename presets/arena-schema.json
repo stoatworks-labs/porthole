@@ -1,0 +1,144 @@
+{
+  "SW Porthole": {
+    "uid": "PH01",
+    "kind": "effect",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Opacity",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0,
+        "drywet": true
+      },
+      {
+        "name": "Projection",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Field of View",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Defish",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Chromatic",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.07999999821186066
+      },
+      {
+        "name": "Fit",
+        "type": "choice",
+        "options": [
+          "Diagonal",
+          "Width",
+          "Height",
+          "Stretch"
+        ],
+        "default": "Diagonal",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Centre X",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Centre Y",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Zoom",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Edges",
+        "type": "choice",
+        "options": [
+          "Transparent",
+          "Black",
+          "Clamp",
+          "Mirror",
+          "Wrap"
+        ],
+        "default": "Transparent",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Quality",
+        "type": "choice",
+        "options": [
+          "Fast",
+          "Good",
+          "Best"
+        ],
+        "default": "Good",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Preset",
+        "type": "choice",
+        "options": [
+          "Custom",
+          "Classic Fisheye",
+          "Full-Frame Fisheye",
+          "Action Cam",
+          "Little Planet",
+          "Mirror Ball",
+          "Defish Action Cam",
+          "Cheap Plastic Lens"
+        ],
+        "default": "Custom",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0
+        ],
+        "default_value": 0.0
+      }
+    ]
+  }
+}

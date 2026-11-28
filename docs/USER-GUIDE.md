@@ -55,6 +55,26 @@ Linux    /usr/OFX/Plugins/
 
 ---
 
+## Presets
+
+There are two sets, and they agree.
+
+- **The Preset control**, at the bottom of the effect: seven named looks (Classic Fisheye,
+  Full-Frame Fisheye, Action Cam, Little Planet, Mirror Ball, Defish Action Cam, Cheap Plastic
+  Lens). Picking one sets the lens, frame and edge controls; touch any of them and it drops back
+  to *Custom*. Centre and Quality are yours and a preset leaves them alone.
+- **Resolume's own preset menu** for the effect carries the same seven plus **Door Viewer**, a
+  peephole: the whole scene in a circle, squeezed hard at the rim. Porthole writes these into
+  `Documents/Resolume Arena/Presets/Video Effects/SW Porthole/` the first time Resolume loads it,
+  before Resolume reads that folder, so they're there on the first launch with no installer.
+
+Those menu presets are ordinary Resolume presets. Porthole only ever replaces one it wrote and
+you haven't touched: edit one and your version stays, delete one and it stays gone. Delete the
+whole `SW Porthole` folder to get them all back. To stop Porthole writing anything there, set the
+environment variable `STOATWORKS_ARENA_PRESETS=off`.
+
+---
+
 ## Projection is *which lens*, not how much
 
 This is the control that matters, and the thing to know about it is that it **isn't a strength
@@ -66,6 +86,7 @@ projections that have names:
 | **Rectilinear** | `r = tan θ` | An ordinary lens — and the identity |
 | **Stereographic** | `r = 2 tan(θ/2)` | "Little planet"; preserves angles |
 | **Equidistant** | `r = θ` | The classic fisheye |
+| **Equisolid** | `r = 2 sin(θ/2)` | What most real fisheye glass is |
 | **Orthographic** | `r = sin θ` | The mirror-ball |
 
 ![The repo's geometry test card through the default equidistant lens: the grid shows the shape of the distortion, the rings confirm the map stays radial, and the frame stays full.](hero.jpg)
@@ -125,6 +146,7 @@ sweeps between lenses rather than warping one.
 | **macOS: installed but never loads** | The current builds are signed and notarised, but an older download may still be quarantined — and Resolume skips a quarantined plugin silently. `xattr -dr com.apple.quarantine <bundle>`. |
 | **Rectilinear is changing the picture** | It shouldn't, at any field of view. That is a bug worth reporting. |
 | **Corners go transparent when defishing** | Correct and deliberate — that picture does not exist. Composite something behind it. |
+| **Black (or transparent) outside a circle, even with Edges on Mirror or Wrap** | Correct: at a wide field of view under the Width or Height fit, the corners are rays from *behind* the lens, and there's no picture there to mirror or wrap. Before 1.0.7 they drew a mirrored copy of the picture instead. Narrow the field of view or use the Diagonal fit to fill the frame. |
 | **I want to fade the effect in** | Animate Field of View to zero rather than looking for a mix control. |
 | **Defish doesn't perfectly undo my fisheye footage** | It exactly inverts *Porthole's* fish. Real camera glass is not one of these five ideal projections. |
 | **Performance is poor** | Genuinely unmeasured — please report it with your raster and GPU. |

@@ -30,9 +30,12 @@ uniform vec2 Centre;     //offset of the optical axis from the middle of frame
 uniform float Aspect;    //picture width / height
 uniform float Curve;     //k: +1 rectilinear, 0 equidistant, -1 orthographic
 uniform float ThetaMax;  //half field of view at the reference radius, radians
+uniform float TanMax;    //tan( ThetaMax ), once per frame on the CPU
+uniform float ProjMax;   //project( ThetaMax, Curve ), likewise
+uniform float RefRadius; //the reference radius for this Fit and aspect
+uniform float InvZoom;   //1 / Zoom
 uniform float Defish;    //0 applies the lens, 1 removes it
 uniform float FitMode;   //0 diagonal, 1 width, 2 height, 3 stretch
-uniform float Zoom;
 uniform float Chromatic;
 uniform float EdgeMode;  //0 transparent, 1 black, 2 clamp, 3 mirror, 4 wrap
 uniform float Taps;      //grid order n, so n*n samples per output pixel
@@ -42,6 +45,7 @@ out vec4 fragColor;
 
 const float kFlat    = 1e-6;
 const float kFarAway = 64.0;
+const float kHalfPi  = 1.5707963;
 
 //---------------------------------------------------------------------------
 // The lens family. Mirror of Projection.cpp -- change both, then run
@@ -68,44 +72,50 @@ float unproject( float r, float k )
 /// Output radius -> source radius, both in units of the reference radius.
 /// Returns 1.0 at 1.0 whatever the settings: the frame edge is a fixed point,
 /// and only the interior is redistributed.
+///
+/// tan( ThetaMax ) and project( ThetaMax, Curve ) are the same for every
+/// sample of every pixel of a frame, so the CPU works them out once and hands
+/// them over as TanMax and ProjMax. Up to sixteen samples a pixel at Best,
+/// each with three radii when Chromatic is on, used to recompute both.
 float warpRadius( float rho )
 {
 	if( ThetaMax < 1e-5 )
 		return rho;
 
-	float tanMax = tan( ThetaMax );
 	float result;
 
 	if( Defish < 0.5 )
 	{
-		float theta = unproject( rho * project( ThetaMax, Curve ), Curve );
-		result      = tan( theta ) / tanMax;
+		float theta = unproject( rho * ProjMax, Curve );
+
+		//A ray more than 90 degrees off the axis points behind the camera, and
+		//a rectilinear picture holds nothing there. tan() does not know that:
+		//past 90 it turns negative and the sample lands on the far side of the
+		//frame, which drew a mirrored, shrinking copy of the picture outside
+		//the image circle (and rainbow streaks through Black edges). Those
+		//pixels have no source; main() draws nothing there.
+		if( theta >= kHalfPi )
+			return kFarAway;
+
+		result = tan( theta ) / TanMax;
 	}
 	else
 	{
-		float theta = atan( rho * tanMax );
-		result      = project( theta, Curve ) / project( ThetaMax, Curve );
+		float theta = atan( rho * TanMax );
+		result      = project( theta, Curve ) / ProjMax;
 	}
 
 	//Near-orthographic lenses cannot see past 90 degrees; unproject() clamps
 	//there rather than returning a NaN, so tan() of the saturated angle runs
-	//away. Those pixels have no source, which is the truth, and the edge mode
-	//decides what to show. Written as a < test so a NaN also lands here.
+	//away. Those pixels have no source either. Written as a < test so a NaN
+	//also lands here.
 	return ( result < kFarAway ) ? result : kFarAway;
 }
 
 //---------------------------------------------------------------------------
-// Frame geometry.
+// Frame geometry. The reference radius (diagonal, width or height, from
+// referenceRadius() in Projection.cpp) arrives as the RefRadius uniform.
 //---------------------------------------------------------------------------
-float referenceRadius()
-{
-	if( FitMode < 0.5 )
-		return 0.5 * sqrt( Aspect * Aspect + 1.0 );//diagonal
-	if( FitMode < 1.5 )
-		return Aspect * 0.5;//width
-	return 0.5;             //height, and stretch which works in UV directly
-}
-
 /// Split an output point into a direction and a normalised radius about the
 /// optical axis. x is scaled by the aspect ratio first so the warp is circular
 /// in pixels rather than circular in UV -- except under Stretch, which is that
@@ -116,7 +126,7 @@ void decompose( vec2 p, out vec2 dir, out float rho, out float R )
 	if( FitMode < 2.5 )
 		c.x *= Aspect;
 
-	R = referenceRadius();
+	R = RefRadius;
 
 	float len = length( c );
 	rho       = len / R;
@@ -125,7 +135,7 @@ void decompose( vec2 p, out vec2 dir, out float rho, out float R )
 
 vec2 recompose( vec2 dir, float srcRho, float R )
 {
-	vec2 c = dir * srcRho * R / Zoom;
+	vec2 c = dir * srcRho * R * InvZoom;
 	if( FitMode < 2.5 )
 		c.x /= Aspect;
 	return c + vec2( 0.5 ) + Centre;
@@ -211,6 +221,16 @@ void main()
 			decompose( p, dir, rho, R );
 
 			float base = warpRadius( rho );
+
+			//No source at all (kNoSource in Projection.h): nothing to draw,
+			//whatever Edges says -- Clamp, Mirror and Wrap fed this radius
+			//alias into radial streaks. Transparent stays transparent, and
+			//every other mode asked for an opaque frame, so black.
+			if( base >= kFarAway )
+			{
+				sum += ( EdgeMode < 0.5 ) ? vec4( 0.0 ) : vec4( 0.0, 0.0, 0.0, 1.0 );
+				continue;
+			}
 
 			if( Chromatic > 0.0 )
 			{

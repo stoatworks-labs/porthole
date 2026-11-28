@@ -1,5 +1,6 @@
 #include "Porthole.h"
 
+#include "ArenaPresets.h"
 #include "Diag.h"
 #include "Presets.h"
 #include "Projection.h"
@@ -139,6 +140,12 @@ Porthole::Porthole()
 	FFGLLog::LogToHost( "Created Porthole effect" );
 
 	porthole::diag::init();
+
+	// Arena's own presets for this effect, written into Documents/Resolume
+	// <Edition>/Presets on the first instance of a process. Does nothing outside
+	// Arena/Avenue, never overwrites a preset the user edited, never brings back
+	// one they deleted. See ArenaPresets.h.
+	stoatworks::arena_presets::installBundled( &porthole::diag::info );
 }
 
 FFResult Porthole::InitGL( const FFGLViewportStruct* vp )
@@ -208,14 +215,22 @@ FFResult Porthole::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 	const float aspect = static_cast< float >( picture.Width ) / static_cast< float >( picture.Height );
 	shader.Set( "Aspect", aspect );
 
-	shader.Set( "Curve", static_cast< float >( curveFromParam( params[ PT_PROJECTION ] ) ) );
-	shader.Set( "ThetaMax", static_cast< float >( thetaMaxFromParam( params[ PT_FIELD_OF_VIEW ] ) ) );
+	const double curve    = curveFromParam( params[ PT_PROJECTION ] );
+	const double thetaMax = thetaMaxFromParam( params[ PT_FIELD_OF_VIEW ] );
+	shader.Set( "Curve", static_cast< float >( curve ) );
+	shader.Set( "ThetaMax", static_cast< float >( thetaMax ) );
+	// Constant across the frame, so worked out here once rather than in every
+	// sample of every pixel (the shader's warpRadius used to do both).
+	shader.Set( "TanMax", static_cast< float >( std::tan( thetaMax ) ) );
+	shader.Set( "ProjMax", static_cast< float >( project( thetaMax, curve ) ) );
 	shader.Set( "Defish", params[ PT_DEFISH ] );
 	shader.Set( "Chromatic", static_cast< float >( chromaticFromParam( params[ PT_CHROMATIC ] ) ) );
 
+	const int fit = std::clamp( int( std::lround( params[ PT_FIT ] ) ), 0, 3 );
 	shader.Set( "FitMode", params[ PT_FIT ] );
+	shader.Set( "RefRadius", static_cast< float >( referenceRadius( static_cast< Fit >( fit ), aspect ) ) );
 	shader.Set( "Centre", params[ PT_CENTRE_X ] - 0.5f, params[ PT_CENTRE_Y ] - 0.5f );
-	shader.Set( "Zoom", static_cast< float >( zoomFromParam( params[ PT_ZOOM ] ) ) );
+	shader.Set( "InvZoom", static_cast< float >( 1.0 / zoomFromParam( params[ PT_ZOOM ] ) ) );
 
 	shader.Set( "EdgeMode", params[ PT_EDGES ] );
 	shader.Set( "Taps", static_cast< float >( tapsFromParam( params[ PT_QUALITY ] ) ) );
