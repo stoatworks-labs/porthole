@@ -277,14 +277,13 @@ does not look like a bug, because it produces a large, plausible, and completely
 
 ## 6. What has never been checked
 
-- **It has been loaded into Resolume on macOS only**, where it has been run on
-  real content. On Windows it has never been in a host at all, so the parameter
-  groups, the option dropdowns, Arena's real texture sizes and its
-  premultiplication behaviour are unconfirmed on that platform — and those are
-  exactly what the offline harness cannot tell you about, because it supplies its
-  own textures. `cmake --install` puts the bundle where Arena looks.
-- **The Windows build compiles and ships** — the v0.1.0 release carries an
-  installer and a zip — **but has never been run.**
+- **On macOS it has been run in Resolume on real content.** On Windows it has
+  been run in Arena 7.27.1 on winlab (2026-11-28, the 1.0.7 build from CI):
+  `plugin-bench/arena/gate.sh porthole` passes 9/9 — the dll loads, all 17
+  controls match name, order, type, range and default, it renders, 12 controls
+  move the picture, no shader errors — and `arena_presets.py check --port 18080`
+  recalls all 8 presets exactly. winlab renders on llvmpipe, so a real Windows
+  GPU, and its texture sizes, are still unseen.
 - **No performance figure has been taken at all.** The supersampling multiplies
   the per-pixel cost by up to 16 and nobody has measured what that costs at 4K.
 - Everything here comes from one M4 Max, never from CI — hosted macOS runners

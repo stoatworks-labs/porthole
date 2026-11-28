@@ -14,8 +14,9 @@ at that angle lands on the image, and the picture is resampled accordingly.
 > 0.001 of a level at moderate settings. It's **since been run inside Resolume on real
 > content**.
 >
-> Still open: **performance has never been measured**, and although Windows binaries are built and
-> shipped in the release, the plugin's only been used in Resolume on macOS.
+> Still open: **performance has never been measured**. On Windows it's been run in Arena on a
+> virtual machine with software rendering, where it loads, renders and its controls respond, but
+> not yet on a real Windows GPU.
 >
 > This codebase was created with AI assistance, directed and reviewed by a human author.
 

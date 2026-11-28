@@ -48,6 +48,11 @@ function(arena_presets_embed target dir key)
             message(FATAL_ERROR "arena_presets_embed: '${relpath}' is empty")
         endif()
         string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${hex}")
+        # Same bytes from every checkout: git on a Windows runner checks text
+        # out as CRLF (core.autocrlf), which made the Windows plugin carry, and
+        # write, different files from the macOS one. Done on the 0x.., form so
+        # the match can only fall on a byte boundary.
+        string(REPLACE "0x0d,0x0a," "0x0a," bytes "${bytes}")
         # One line per 32 bytes keeps the generated file readable in a diff tool.
         string(REGEX REPLACE "((0x[0-9a-f][0-9a-f],){32})" "\\1\n\t" bytes "${bytes}")
         string(APPEND body "const unsigned char kPreset${i}[] = {\n\t${bytes}\n};\n")

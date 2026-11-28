@@ -232,7 +232,7 @@ a matter of taste. `tools/verify.sh` runs the lot.
 | **Arena presets** | all 8 listed by Arena 7.29 and recalled to the exact values asked for (`arena_presets.py check`) |
 | **Universal binary** | `x86_64 arm64`, exports `plugMain` |
 | **Loaded in Resolume** | **yes** — run on real content, on macOS |
-| **Windows build** | compiled and shipped in the release; not yet exercised in Resolume |
+| **Windows build** | run in **Arena 7.27.1 on Windows** (a VM on software GL, so not a GPU figure): the plugin-bench gate passes 9 of 9 (loads, all 17 controls as declared, renders, 12 controls move the picture, no shader errors) and all 8 presets install and recall exactly |
 | **Performance** | never measured |
 
 The lens maths exists twice, on purpose: in C++ for readability and testing, and
