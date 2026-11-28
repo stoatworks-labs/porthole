@@ -80,16 +80,16 @@ trusting are in [Status](#status) and come from the offline harness in this repo
 
 ## Download
 
-**[v1.0.6](https://github.com/stoatworks-labs/porthole/releases/tag/v1.0.6)** — prebuilt for macOS, Windows and Linux. Pick your platform:
+**[v1.0.7](https://github.com/stoatworks-labs/porthole/releases/tag/v1.0.7)** — prebuilt for macOS, Windows and Linux. Pick your platform:
 
 <details>
 <summary><b>macOS</b> — Universal (Apple Silicon + Intel)</summary>
 
 | Build | Download | Size |
 | --- | --- | --- |
-| Universal (Apple Silicon + Intel) · .dmg disk image | [`porthole-1.0.6-macos-universal.dmg`](https://github.com/stoatworks-labs/porthole/releases/download/v1.0.6/porthole-1.0.6-macos-universal.dmg) | 195 KB |
-| Universal (Apple Silicon + Intel) · .zip archive | [`porthole-macos-universal.zip`](https://github.com/stoatworks-labs/porthole/releases/latest/download/porthole-macos-universal.zip) | 160 KB |
-| Universal (Apple Silicon + Intel) · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`porthole-ofx-macos-universal.zip`](https://github.com/stoatworks-labs/porthole/releases/latest/download/porthole-ofx-macos-universal.zip) | 236 KB |
+| Universal (Apple Silicon + Intel) · .dmg disk image | [`porthole-1.0.7-macos-universal.dmg`](https://github.com/stoatworks-labs/porthole/releases/download/v1.0.7/porthole-1.0.7-macos-universal.dmg) | 236 KB |
+| Universal (Apple Silicon + Intel) · .zip archive | [`porthole-macos-universal.zip`](https://github.com/stoatworks-labs/porthole/releases/latest/download/porthole-macos-universal.zip) | 196 KB |
+| Universal (Apple Silicon + Intel) · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`porthole-ofx-macos-universal.zip`](https://github.com/stoatworks-labs/porthole/releases/latest/download/porthole-ofx-macos-universal.zip) | 230 KB |
 
 </details>
 
@@ -98,9 +98,9 @@ trusting are in [Status](#status) and come from the offline harness in this repo
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .exe installer | [`porthole-1.0.6-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/porthole/releases/download/v1.0.6/porthole-1.0.6-windows-x86_64-setup.exe) | 213 KB |
-| x64 · .zip archive | [`porthole-windows-x86_64.zip`](https://github.com/stoatworks-labs/porthole/releases/latest/download/porthole-windows-x86_64.zip) | 105 KB |
-| x64 · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`porthole-ofx-windows-x86_64.zip`](https://github.com/stoatworks-labs/porthole/releases/latest/download/porthole-ofx-windows-x86_64.zip) | 67 KB |
+| x64 · .exe installer | [`porthole-1.0.7-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/porthole/releases/download/v1.0.7/porthole-1.0.7-windows-x86_64-setup.exe) | 256 KB |
+| x64 · .zip archive | [`porthole-windows-x86_64.zip`](https://github.com/stoatworks-labs/porthole/releases/latest/download/porthole-windows-x86_64.zip) | 131 KB |
+| x64 · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`porthole-ofx-windows-x86_64.zip`](https://github.com/stoatworks-labs/porthole/releases/latest/download/porthole-ofx-windows-x86_64.zip) | 66 KB |
 
 </details>
 
@@ -109,7 +109,7 @@ trusting are in [Status](#status) and come from the offline harness in this repo
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`porthole-ofx-linux-x86_64.zip`](https://github.com/stoatworks-labs/porthole/releases/latest/download/porthole-ofx-linux-x86_64.zip) | 712 KB |
+| x64 · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`porthole-ofx-linux-x86_64.zip`](https://github.com/stoatworks-labs/porthole/releases/latest/download/porthole-ofx-linux-x86_64.zip) | 711 KB |
 
 </details>
 
